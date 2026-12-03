@@ -1,156 +1,158 @@
-# Contrix — 內嵌多協定遠端維運工具（RDP / SSH / SFTP）
+# Contrix — Embedded Multi-Protocol Remote Operations Workbench (RDP / SSH / SFTP)
 
-為個人維運打造的可攜式桌面工具：在同一個視窗裡用分頁與分割畫面操作 **RDP 遠端桌面、SSH 終端機與 SFTP 檔案傳輸**。單一 `.exe` 加上一個 JSON 設定檔，免安裝、可放隨身碟或同步資料夾。
+**English** | [繁體中文](README.zh-TW.md)
 
-技術架構：**Tauri v2（Rust）＋ React 18 ＋ TypeScript ＋ Tailwind CSS**。RDP 使用 [`ironrdp`](https://github.com/Devolutions/IronRDP) 解碼後渲染在 HTML5 `<canvas>`，SSH / SFTP 使用 [`russh`](https://github.com/Eugeny/russh) 與 `russh-sftp`，終端機為 xterm.js。
+A portable desktop workbench built for hands-on infrastructure operations: manage **RDP remote desktops, SSH terminals, and SFTP file transfers** inside a single window with tabs and side-by-side split views. Ships as a single `.exe` paired with a JSON config file — zero installation required, ready for a USB drive or synced folder.
 
----
-
-## 功能
-
-### RDP 遠端桌面
-- **內嵌畫面**：遠端桌面直接顯示在分頁中，支援等比例縮放（Fit / 1:1）、HiDPI 與固定解析度（1080p / 1440p / 900p）。連線中切換解析度需按「套用並重新連線」，不會因誤選下拉選單而斷線。
-- **安全協定自動降級**：依序嘗試 **NLA (CredSSP) → TLS → Standard RDP Security (RC4)**，不需手動設定（詳見下方[舊式 RC4 主機](#舊式-standard-rdp-security--rc4-主機)）。
-- **雙向剪貼簿（`CLIPRDR`，文字與檔案）**
-  - 文字：遠端複製的文字自動進入本機剪貼簿；本機複製的文字在焦點切回遠端桌面時同步給遠端。
-  - 檔案：本機在檔案總管複製檔案或資料夾，切回遠端桌面後即可在遠端貼上（遠端貼上時才從本機讀取）。遠端複製的檔案會下載到本機暫存資料夾 `%TEMP%\contrix-clipboard` 再放上本機剪貼簿；100 MB 以內自動下載，更大時先在畫面右下角詢問。
-  - 可於每台主機設定中關閉。
-- **背景分頁省電**：切到其他分頁時連線持續，但暫停畫面重繪；切回時立即同步完整畫面。
-- **斷線自動重連**（可開關，只在斷線後觸發）、**Ctrl+Alt+Del**、**指令片段自動輸入**（透過鍵盤通道打字到遠端）。
-
-### SSH 終端機
-- xterm.js 終端機，可在工具列「外觀」選單調整字型、字級與背景色；終端機內 `Ctrl` `+` / `-` / `0` 直接調整字級。
-- 同一台主機可開多個終端機分頁；指令片段一鍵送出。
-- 內建 **SFTP 側欄**，不用另開連線即可瀏覽與傳檔。
-- 支援私鑰登入（`id_ed25519`、PEM 等），並相容舊式伺服器：自動退回 DH group14/group1、AES-CBC / 3DES，以及 1024-bit RSA 主機金鑰。
-
-### SFTP 檔案傳輸
-- 可作為獨立的 SFTP 主機，或在 SSH 分頁中開啟側欄。
-- 上傳、下載、建立資料夾、重新命名、刪除（刪除需兩步確認）。
-- **多選批次下載**與**整個資料夾遞迴下載**；可下載到指定位置，或一鍵存到「SFTP 預設下載資料夾」（設定中指定，預設 `D:\RDP_Share`），同名檔案自動加 ` (n)`，不覆蓋既有檔案。
-- 單一操作失敗只顯示錯誤提示，不會清掉檔案列表。
-
-### 工作區
-- **分頁、左右並排分割、獨立視窗**：分頁可拖拉排序；任一分頁可拆成獨立視窗，視窗標題顯示目前主機（例如 `Prod-DB-01 (RDP) — Contrix`）。
-- **全螢幕**：工具列預設自動隱藏，滑鼠移到螢幕頂端時滑出；用圖釘可改為常駐。
-- **主機樹狀清單**
-  - 多層資料夾，主機與資料夾可拖拉移動及同層排序。
-  - 右鍵選單：連線、分割開啟、新連線、複製位址、複製主機、編輯。
-  - 完整鍵盤操作：↑↓ 移動、←/→ 收合展開、Enter 開啟、F2 編輯。
-  - 已連線的主機以狀態點標示（綠＝連線、黃＝連線中、紅＝失敗）。
-- **`Ctrl+K` 快速啟動器**搜尋主機；**`Ctrl+Shift+K` 快速連線**可直接輸入 `10.0.0.5` 或 `root@host:22` 臨時連線，不必先建立主機。
-- 連線失敗時以白話說明原因與下一步，原始錯誤訊息收在「詳細資訊」。
-- 中文 / English 介面、深色 / 淺色主題（原生標題列同步變色）。
-- 桌面 App 行為：`F5` / `Ctrl+R` 不會重新載入（避免斷掉所有連線）、停用瀏覽器右鍵選單與縮放。
-
-### 設定與憑證
-- **單一可攜式設定檔 `rdp-config.json`**：預設放在執行檔同目錄；可在設定中切換到 OneDrive、Git 等資料夾。資料夾、主機、IP 為明文 JSON，方便手動編輯或版控比對。
-- **憑證繼承**：資料夾可設定預設憑證，子資料夾與主機自動繼承；主機也可指定單獨憑證。
-- **連線時輸入（不儲存）**：主機可設為每次連線時才輸入密碼，可選擇記住帳號與網域；密碼只保留在記憶體中供本次執行使用。
-
-> ⚠️ **關於密碼加密**：設定檔中的密碼以 AES-256-GCM 加密，但金鑰內建於程式中（為了免輸入主密碼、任何電腦都能直接開啟）。這能避免密碼以明文出現在檔案裡，**但無法防範取得設定檔的人**：任何持有 Contrix 的人都能解開。請把 `rdp-config.json` 當作機密檔案保管；不想存密碼的主機請使用「連線時輸入（不儲存）」。
+Built with **Tauri v2 (Rust) + React 18 + TypeScript + Tailwind CSS**. RDP sessions are decoded by [`ironrdp`](https://github.com/Devolutions/IronRDP) and rendered onto an HTML5 `<canvas>`, SSH / SFTP are powered by [`russh`](https://github.com/Eugeny/russh) and `russh-sftp`, and terminals run on xterm.js.
 
 ---
 
-## 安全性注意事項
+## Features
 
-Contrix 預設為內網與 VPN 直連的維運環境設計，以下行為以便利優先：
+### RDP Remote Desktop
+- **Embedded Canvas**: Remote desktops open directly inside tabs with Scale-to-Fit / 1:1 pixel mapping, HiDPI support, and fixed resolutions (1080p / 1440p / 900p). Changing resolution mid-session requires clicking "Apply & reconnect", preventing accidental disconnects from dropdown browsing.
+- **Automatic Security Fallback**: Attempts **NLA (CredSSP) → TLS → Standard RDP Security (RC4)** automatically with zero manual configuration (see [Legacy RC4 Hosts](#legacy-standard-rdp-security--rc4-hosts) below).
+- **Bidirectional Clipboard (`CLIPRDR`, text & files)**
+  - Text: Remote copies sync straight to the local clipboard; local text syncs back to the remote desktop when focus returns.
+  - Files: Copy files or folders locally in File Explorer and paste directly inside the remote session (streamed on demand when the remote pastes). Files copied remotely download to `%TEMP%\contrix-clipboard` before being placed on the local clipboard; transfers up to 100 MB run automatically, while larger ones prompt in the bottom-right corner first.
+  - Can be disabled per host.
+- **Background Tab Throttling**: Switching to another tab keeps the RDP session alive while pausing canvas redraws; switching back immediately triggers a full frame refresh.
+- **Opt-in Auto-Reconnect** (triggers only after unexpected disconnects), **Ctrl+Alt+Del**, and **Snippet Auto-Typing** (typed into the remote via the keyboard channel).
 
-- **RDP 不驗證伺服器 TLS 憑證**（接受自簽憑證）。
-- **SSH 自動接受主機金鑰**，不比對 `known_hosts`。
-- 設定檔密碼的加密金鑰內建於程式（見上方說明）。
+### SSH Terminal
+- xterm.js terminal with a toolbar Appearance menu for font family, font size, and background color, plus `Ctrl` `+` / `-` / `0` inside the terminal for quick zoom.
+- Multiple concurrent terminal tabs to the same host, with one-click snippet execution.
+- Built-in **SFTP Side Drawer** to browse and transfer files without opening a separate session.
+- Supports private key authentication (`id_ed25519`, PEM, etc.) and legacy server compatibility: automatically falls back to DH group14/group1, AES-CBC / 3DES ciphers, and 1024-bit RSA host keys.
 
-請只在受信任的網路中使用。
+### SFTP File Transfer
+- Usable as a standalone SFTP host tab or as a slide-out drawer inside any SSH tab.
+- Upload, download, create folder, rename, and delete (two-step confirmation for deletes).
+- **Multi-select batch download** and **recursive folder download**: save to a chosen location or 1-click download into your "SFTP Download Folder" (configurable in Settings, defaults to `D:\RDP_Share`) with automatic ` (n)` collision avoidance so existing files are never overwritten.
+- Single-operation failures display a dismissible error banner without clearing the current directory listing.
 
-### 舊式 Standard RDP Security / RC4 主機
+### Workspace
+- **Tabs, Side-by-Side Split View & Standalone Windows**: Drag tabs to reorder; undock any tab into its own native window with live host titles (e.g., `Prod-DB-01 (RDP) — Contrix`).
+- **Fullscreen Mode**: The toolbar auto-hides by default and slides out when pointing at the top edge, or can be pinned permanently in place.
+- **Native Host Tree**
+  - Nested folders with drag-and-drop moves and sibling reordering for both hosts and folders.
+  - Context menu: Connect, Open in Split View, New Connection, Copy Address, Duplicate Host, Edit.
+  - Full keyboard navigation: `↑`/`↓` to move, `←`/`→` to collapse/expand, `Enter` to connect, `F2` to edit.
+  - Live status dots on active hosts (green = connected, amber = connecting, red = failed).
+- **`Ctrl+K` Quick Launcher** to search saved hosts; **`Ctrl+Shift+K` Quick Connect** to dial `10.0.0.5` or `root@host:22` directly on the fly without saving a host entry.
+- Connection failures show plain-language explanations and next steps, keeping raw error logs tucked inside "Details".
+- English / Traditional Chinese (`zh-TW`) UI and Dark / Light themes (synced with the native Windows title bar).
+- Native desktop safeguards: `F5` / `Ctrl+R` reload is blocked (protecting live sessions from accidental drops), alongside browser context menus and webview zoom.
 
-若遠端主機設定為「RDP 安全性層」（伺服器回應 *server only supports Standard RDP Security*），Contrix 會自動改用傳統 RC4 加密重新連線，支援 40 / 56 / 128-bit 加密等級，伺服器憑證為 proprietary 或 X.509 憑證鏈皆可。以 RC4 連線成功時，狀態列會標示 **`[Standard RDP Security / RC4]`**。
+### Configuration & Credentials
+- **Single Portable `rdp-config.json`**: Stored beside the executable by default, or pointed to a OneDrive / Git folder in Settings. Folders, hosts, and IPs remain clean plaintext JSON for easy editing and diffing.
+- **Credential Inheritance**: Assign a default credential on any folder so subfolders and hosts inherit it automatically, or override per host.
+- **Ask at Connect Time (Not Saved)**: Hosts can prompt for a password on every connect, with an option to remember the username and domain; entered passwords remain strictly in memory for the current run.
 
-> ⚠️ Standard RDP Security 不驗證伺服器身分、沒有 NLA 預先驗證，RC4 加密強度也已不足，僅建議在受信任的內網使用。若能調整主機設定，建議改用 TLS 或 NLA：
-> 群組原則 `電腦設定 → 系統管理範本 → Windows 元件 → 遠端桌面服務 → 遠端桌面工作階段主機 → 安全性 → 「遠端 (RDP) 連線需要使用指定的安全性層」` 設為 **SSL**。
+> ⚠️ **About Password Encryption**: Saved passwords in `rdp-config.json` are encrypted with AES-256-GCM using a key embedded in the application (so the portable config opens on any machine without a master password). This keeps plaintext passwords out of the file, **but anyone with access to both `rdp-config.json` and Contrix can decrypt them**. Treat `rdp-config.json` as sensitive data, and use "Ask at connect time (not saved)" for sensitive hosts.
+
+---
+
+## Security Notes
+
+Contrix is designed for trusted internal networks and VPN operations, prioritizing connection convenience:
+
+- **RDP does not validate server TLS certificates** (self-signed certificates are accepted).
+- **SSH automatically accepts server host keys** without checking `known_hosts`.
+- The config encryption key is embedded in the binary (see note above).
+
+Use only on trusted networks.
+
+### Legacy Standard RDP Security / RC4 Hosts
+
+When a remote host enforces the "RDP Security Layer" (responding with *server only supports Standard RDP Security*), Contrix automatically reconnects using Standard RDP Security (RC4) across 40-, 56-, and 128-bit encryption levels, supporting both proprietary server certificates and X.509 certificate chains. Active RC4 connections display **`[Standard RDP Security / RC4]`** in the status bar.
+
+> ⚠️ Standard RDP Security provides no server identity verification, no NLA pre-authentication, and relies on weak RC4 ciphers — use only on trusted internal networks. Where possible, switch the host to TLS or NLA:
+> In Group Policy, set `Computer Configuration → Administrative Templates → Windows Components → Remote Desktop Services → Remote Desktop Session Host → Security → "Require use of specific security layer for remote (RDP) connections"` to **SSL**.
 >
-> 目前不支援 **FIPS** 加密等級的主機。
+> **FIPS** encryption level is not currently supported.
 
 ---
 
-## 鍵盤快速鍵
+## Keyboard Shortcuts
 
-| 快速鍵 | 功能 |
+| Shortcut | Action |
 | --- | --- |
-| `Ctrl+K` | 快速啟動器（搜尋主機） |
-| `Ctrl+Shift+K` | 快速連線（臨時輸入位址） |
-| `Ctrl+\` | 收合 / 展開側欄 |
-| `F11` | 全螢幕 |
-| `Ctrl+Alt+Home` | 從 RDP 畫面或 SSH 終端機釋放鍵盤焦點 |
-| `Enter` / `Shift+Enter` / `Ctrl+Enter` | 側欄：開啟主機 / 在分割畫面開啟 / 強制新連線 |
-| `F2` | 側欄：編輯主機或資料夾 |
-| `Menu` 或 `Shift+F10` | 側欄：開啟右鍵選單 |
+| `Ctrl+K` | Quick Launcher (search hosts) |
+| `Ctrl+Shift+K` | Quick Connect (ad-hoc address) |
+| `Ctrl+\` | Collapse / expand sidebar |
+| `F11` | Toggle fullscreen |
+| `Ctrl+Alt+Home` | Release keyboard focus from RDP canvas or SSH terminal |
+| `Enter` / `Shift+Enter` / `Ctrl+Enter` | Sidebar: Connect / Open in split / Force new session |
+| `F2` | Sidebar: Edit selected host or folder |
+| `Menu` or `Shift+F10` | Sidebar: Open context menu |
 
-`Ctrl+K`、`Ctrl+\`、`F11` 永遠保留給 Contrix，不會傳到遠端；其他按鍵在 RDP 畫面或終端機有焦點時都會送往遠端。
+`Ctrl+K`, `Ctrl+\`, and `F11` are always reserved by Contrix and never forwarded remotely; all other keys go to the remote session whenever the RDP canvas or terminal has focus.
 
 ---
 
-## 開發與建置
+## Development & Building
 
-### 只啟動前端預覽（不需 Rust）
+### Frontend UI Preview Only (No Rust Required)
 
-`src/services/tauriBridge.ts` 在瀏覽器環境會改用模擬資料，可直接預覽 UI：
+`src/services/tauriBridge.ts` falls back to mock data in a standard browser so you can preview the UI directly:
 
 ```powershell
 npm install
 npm run dev
 ```
 
-### 建置桌面版
+### Building the Desktop App
 
-需要的工具（本專案使用 GNU ABI 工具鏈，不需要 Visual Studio）：
+Prerequisites (uses the Windows GNU ABI toolchain — Visual Studio is not required):
 
 ```powershell
-# Node.js（以 fnm 管理）
+# Node.js (managed via fnm)
 winget install --id Schniz.fnm -e
 fnm install --lts
 
-# Rust，預設工具鏈設為 gnullvm
+# Rust with gnullvm as the default toolchain
 winget install --id Rustlang.Rustup -e
 rustup default stable-x86_64-pc-windows-gnullvm
 
-# LLVM-MinGW 連結器
+# LLVM-MinGW linker
 winget install --id MartinStorsjo.LLVM-MinGW.UCRT -e
 ```
 
-`npm run tauri*` 會透過 `run-tauri.ps1` 自動把 Cargo、fnm 與 LLVM-MinGW 加進 PATH：
+`npm run tauri*` automatically prepends Cargo, fnm, and LLVM-MinGW to `PATH` via `run-tauri.ps1`:
 
 ```powershell
-npm run tauri:dev        # 開發模式啟動桌面視窗
-npm run tauri:portable   # 可攜式執行檔：src-tauri/target/release/contrix.exe
-npm run tauri:build      # 含安裝程式的完整打包
+npm run tauri:dev        # Launch desktop window in dev mode
+npm run tauri:portable   # Portable executable: src-tauri/target/release/contrix.exe
+npm run tauri:build      # Full installer bundle
 ```
 
-單元測試：
+Unit tests:
 
 ```powershell
 cd src-tauri
 cargo test --lib
 ```
 
-### 專案結構
+### Project Structure
 
-| 路徑 | 內容 |
+| Path | Description |
 | --- | --- |
-| `src-tauri/src/rdp.rs` | RDP 連線、輸入與畫面串流 |
-| `src-tauri/src/rdp_std_security.rs` | Standard RDP Security (RC4) 相容層 |
-| `src-tauri/src/rdp_clipboard.rs` | RDP 剪貼簿（文字與檔案） |
-| `src-tauri/src/ssh.rs`、`sftp.rs` | SSH 終端機與 SFTP |
-| `src-tauri/src/config.rs`、`vault.rs` | 設定檔、憑證繼承與密碼加密 |
-| `src-tauri/patches/ssh-key` | 調整過的 `ssh-key` 套件（允許 1024-bit RSA） |
-| `src/App.tsx` | 主畫面、側欄樹狀清單、分頁與分割 |
-| `src/components/` | RDP / SSH / SFTP 窗格、對話框、共用元件（`ui.tsx`） |
-| `src/i18n/translations.ts` | 中英文字串 |
+| `src-tauri/src/rdp.rs` | RDP connection lifecycle, input, and frame streaming |
+| `src-tauri/src/rdp_std_security.rs` | Standard RDP Security (RC4) compatibility layer |
+| `src-tauri/src/rdp_clipboard.rs` | Bidirectional RDP clipboard (text & files) |
+| `src-tauri/src/ssh.rs`, `sftp.rs` | SSH terminal & SFTP file operations |
+| `src-tauri/src/config.rs`, `vault.rs` | Portable config, credential inheritance & AES-GCM crypto |
+| `src-tauri/patches/ssh-key` | Patched `ssh-key` crate (permits 1024-bit RSA host keys) |
+| `src/App.tsx` | Main workspace, host tree sidebar, tabs & split layout |
+| `src/components/` | RDP / SSH / SFTP panes, modals, shared UI primitives (`ui.tsx`) |
+| `src/i18n/translations.ts` | English & Traditional Chinese UI strings |
 
-設計規範見 [`DESIGN.md`](DESIGN.md)，開發慣例見 [`CLAUDE.md`](CLAUDE.md)。
+See [`DESIGN.md`](DESIGN.md) for visual design specifications and [`CLAUDE.md`](CLAUDE.md) for engineering conventions.
 
 ---
 
-## 授權
+## License
 
-本專案採用 [MIT License](LICENSE) 授權。
+Licensed under the [MIT License](LICENSE).
