@@ -1,0 +1,155 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-0: #060911;
+    --surface-1: #0b101b;
+    --surface-2: #131b2e;
+    --border-hairline: rgba(148, 163, 184, 0.13);
+
+    /* Semantic Slate Scale (Dark Mode) */
+    --tw-slate-50: 248 250 252;
+    --tw-slate-100: 241 245 249;
+    --tw-slate-200: 226 232 240;
+    --tw-slate-300: 203 213 225;
+    --tw-slate-400: 148 163 184;
+    --tw-slate-500: 100 116 139;
+    --tw-slate-600: 71 85 105;
+    --tw-slate-700: 51 65 85;
+    --tw-slate-800: 30 41 59;
+    --tw-slate-850: 19 27 46;
+    --tw-slate-900: 15 23 42;
+    --tw-slate-925: 11 16 27;
+    --tw-slate-950: 6 9 17;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --surface-0: #f8fafc;
+    --surface-1: #f1f5f9;
+    --surface-2: #e2e8f0;
+    --border-hairline: rgba(15, 23, 42, 0.12);
+
+    /* Semantic Slate Scale (Daylight Operate Mode - inverted contrast) */
+    --tw-slate-50: 2 6 23;
+    --tw-slate-100: 15 23 42;
+    --tw-slate-200: 30 41 59;
+    --tw-slate-300: 51 65 85;
+    --tw-slate-400: 71 85 105;
+    --tw-slate-500: 100 116 139;
+    --tw-slate-600: 148 163 184;
+    --tw-slate-700: 203 213 225;
+    --tw-slate-800: 226 232 240;
+    --tw-slate-850: 224 231 241;
+    --tw-slate-900: 238 242 246;
+    --tw-slate-925: 243 246 250;
+    --tw-slate-950: 255 255 255;
+  }
+
+  body {
+    font-family: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+    background-color: rgb(var(--tw-slate-950));
+    color: rgb(var(--tw-slate-100));
+    letter-spacing: 0.005em;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  code, kbd, pre, .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Custom focus ring for keyboard accessibility */
+  :focus-visible {
+    outline: 2px solid rgba(59, 130, 246, 0.65);
+    outline-offset: 1px;
+  }
+
+  /* Browser surfaces themed from the palette */
+  ::selection {
+    background-color: rgba(37, 99, 235, 0.35);
+    color: inherit;
+  }
+
+  input,
+  textarea {
+    caret-color: #3b82f6;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(var(--tw-slate-500));
+  }
+
+  input[type="checkbox"] {
+    accent-color: #2563eb;
+  }
+}
+
+/* Light mode accent refinements for translucent badges & xterm viewport so custom SSH backgrounds work cleanly */
+.xterm .xterm-viewport {
+  background-color: transparent !important;
+}
+:root[data-theme="light"] .text-emerald-300 {
+  color: #047857;
+}
+:root[data-theme="light"] .text-amber-300 {
+  color: #b45309;
+}
+:root[data-theme="light"] .text-red-300 {
+  color: #dc2626;
+}
+:root[data-theme="light"] .text-blue-100,
+:root[data-theme="light"] .text-blue-200,
+:root[data-theme="light"] .text-blue-300 {
+  color: #1d4ed8;
+}
+:root[data-theme="light"] .text-indigo-200,
+:root[data-theme="light"] .text-indigo-300 {
+  color: #4338ca;
+}
+:root[data-theme="light"] .bg-indigo-950\/40 {
+  background-color: rgba(79, 70, 229, 0.12);
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Precision scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--tw-slate-500) / 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--tw-slate-500) / 0.6);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}

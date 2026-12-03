@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Production build
+dist/
+
+# Tauri Rust build artifacts
+src-tauri/target/
+src-tauri/WixTools/
+
+# Local runtime portable config (contains hosts & credentials)
+rdp-config.json
+**/rdp-config.json
+*.bak
+*.log
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+.vscode/
+.impeccable/
+.agents/

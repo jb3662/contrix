@@ -1,0 +1,43 @@
+{
+  "name": "contrix",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": "Jeff Chiang <jb3662@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jb3662/contrix.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "tauri": "powershell -ExecutionPolicy Bypass -File ./run-tauri.ps1",
+    "tauri:dev": "powershell -ExecutionPolicy Bypass -File ./run-tauri.ps1 dev",
+    "tauri:build": "powershell -ExecutionPolicy Bypass -File ./run-tauri.ps1 build",
+    "tauri:portable": "powershell -ExecutionPolicy Bypass -File ./run-tauri.ps1 build --no-bundle"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "~2.12.0",
+    "@tauri-apps/plugin-dialog": "^2.2.0",
+    "@tauri-apps/plugin-clipboard-manager": "^2.2.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "lucide-react": "^1.84.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.0.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "~2.12.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.3",
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^3.4.15",
+    "typescript": "~5.6.2",
+    "vite": "^5.4.11"
+  }
+}

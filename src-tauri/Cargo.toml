@@ -1,0 +1,49 @@
+[package]
+name = "contrix"
+version = "0.1.0"
+description = "Contrix — Portable Embedded Multi-Protocol Remote Operations Workbench (RDP / SSH / SFTP)"
+authors = ["Jeff Chiang <jb3662@gmail.com>"]
+license = "MIT"
+repository = "https://github.com/jb3662/contrix"
+edition = "2021"
+
+[lib]
+name = "contrix_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2.12", features = ["image-png"] }
+tauri-plugin-dialog = "2.2.0"
+tauri-plugin-clipboard-manager = "2.2.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.41", features = ["full"] }
+tokio-rustls = "0.26"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+aes-gcm = "0.10"
+rand = "0.8"
+base64 = "0.22"
+zeroize = { version = "1.8", features = ["derive"] }
+uuid = { version = "1.11", features = ["v4", "serde"] }
+anyhow = "1.0"
+thiserror = "2.0"
+ironrdp = { version = "0.17", features = ["connector", "session", "graphics", "input", "cliprdr", "rdpdr", "pdu"] }
+ironrdp-tokio = "0.10"
+x509-cert = { version = "0.2", default-features = false, features = ["std"] }
+# Standard RDP Security (RC4) — same versions ironrdp-pdu already pulls in
+md-5 = "0.10"
+sha1 = "0.10"
+num-bigint = "0.4"
+pkcs1 = "0.7"
+# Local clipboard access for RDP CLIPRDR (same version tauri-plugin-clipboard-manager uses)
+arboard = "3.7"
+russh = "0.49"
+russh-keys = "0.49"
+russh-sftp = "2.0"
+async-trait = "0.1"
+
+[patch.crates-io]
+ssh-key = { path = "patches/ssh-key" }

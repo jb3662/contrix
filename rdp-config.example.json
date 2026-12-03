@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "settings": {
+    "idleLockMinutes": 15,
+    "sftpDownloadPath": "D:\\RDP_Share",
+    "enableClipboardByDefault": true,
+    "healthCheckIntervalSeconds": 30,
+    "language": "zh-TW",
+    "theme": "dark",
+    "sshFontFamily": "\"Cascadia Mono\", \"JetBrains Mono\", Consolas, monospace",
+    "sshFontSize": 13,
+    "sshBackgroundColor": null
+  },
+  "vault": {
+    "kdf": "argon2id",
+    "salt": "",
+    "verifier": ""
+  },
+  "credentials": [],
+  "folders": [
+    {
+      "id": "folder-prod",
+      "name": "正式環境 (Prod)",
+      "parentId": null,
+      "defaultCredentialId": null,
+      "color": "#ef4444"
+    },
+    {
+      "id": "folder-staging",
+      "name": "預備環境 (Staging)",
+      "parentId": null,
+      "defaultCredentialId": null,
+      "color": "#f59e0b"
+    },
+    {
+      "id": "folder-dev",
+      "name": "測試環境 (Dev)",
+      "parentId": null,
+      "defaultCredentialId": null,
+      "color": "#10b981"
+    }
+  ],
+  "hosts": [
+    {
+      "id": "host-prod-db-01",
+      "folderId": "folder-prod",
+      "name": "Prod-DB-01",
+      "host": "10.10.1.50",
+      "port": 3389,
+      "protocol": "rdp",
+      "credentialId": "inherit",
+      "enableClipboard": true,
+      "enableNla": true,
+      "tags": ["SQLServer", "Core"],
+      "notes": "主要交易資料庫伺服器"
+    },
+    {
+      "id": "host-prod-web-01",
+      "folderId": "folder-prod",
+      "name": "Prod-IIS-Web01",
+      "host": "10.10.1.21",
+      "port": 3389,
+      "protocol": "rdp",
+      "credentialId": "inherit",
+      "enableClipboard": true,
+      "enableNla": true,
+      "tags": ["IIS", "API"],
+      "notes": "對外 Web API 節點 #1"
+    },
+    {
+      "id": "host-staging-ssh-01",
+      "folderId": "folder-staging",
+      "name": "Staging-App-SSH",
+      "host": "10.10.1.60",
+      "port": 22,
+      "protocol": "ssh",
+      "credentialId": "inherit",
+      "enableClipboard": true,
+      "enableNla": true,
+      "tags": ["Linux", "SSH"],
+      "notes": "預備環境應用伺服器"
+    },
+    {
+      "id": "host-staging-sftp-01",
+      "folderId": "folder-staging",
+      "name": "Staging-Files-SFTP",
+      "host": "10.10.1.70",
+      "port": 22,
+      "protocol": "sftp",
+      "credentialId": "inherit",
+      "enableClipboard": true,
+      "enableNla": true,
+      "tags": ["SFTP"],
+      "notes": "檔案交換節點"
+    },
+    {
+      "id": "host-dev-win",
+      "folderId": "folder-dev",
+      "name": "Dev-BuildServer",
+      "host": "127.0.0.1",
+      "port": 3389,
+      "protocol": "rdp",
+      "credentialId": "inherit",
+      "enableClipboard": true,
+      "enableNla": true,
+      "tags": ["Runner", "Local"],
+      "notes": "測試與 CI 打包機"
+    }
+  ],
+  "snippets": [
+    {
+      "id": "snip-iis-reset",
+      "name": "重啟 IIS 服務",
+      "command": "iisreset /noforce\n",
+      "description": "於系統管理員 PowerShell 重啟 IIS"
+    },
+    {
+      "id": "snip-netstat",
+      "name": "檢查開啟的監聽 Port",
+      "command": "Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Format-Table LocalAddress,LocalPort,OwningProcess -AutoSize\n",
+      "description": "列出所有 Listening TCP Ports"
+    }
+  ]
+}
